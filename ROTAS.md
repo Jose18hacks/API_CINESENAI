@@ -224,6 +224,11 @@ Auth ✅ → Filmes → Salas → Sessões → Reservas → Avaliações → Adm
 ```
 Cada etapa depende da anterior (sessão precisa de filme e sala, reserva precisa de sessão…).
 
+## 🧪 Testando no Postman
+Importe **`docs/CineSenai_Rotas_Completas.postman_collection.json`**: tem uma request para cada rota deste mapa, com body de exemplo e teste do status. Os ids criados (filme, sala, sessão, assento, reserva) ficam salvos nas variáveis da coleção, então rode as pastas **na ordem**.
+
+> 💡 Em **7 - Admin → Promover usuário**, preencha a variável `usuarioId` com o id de um usuário (pegue em `GET /api/Usuario`).
+
 ## ✅ Como testar com o front
 1. Rode a API: `dotnet run --launch-profile http` (porta **5046**)
 2. No front, aponte o proxy de `/api` para `http://localhost:5046`

@@ -1,5 +1,8 @@
 # Changelog
 
+## V1.03.001 — 08/12/2026 19:15
+- `docs/CineSenai_Rotas_Completas.postman_collection.json`: uma request para cada rota do `ROTAS.md`, com body de exemplo, teste de status e ids salvos em variáveis.
+
 ## V1.03.000 — 08/12/2026 19:05
 - `ROTAS.md`: mapa das 26 rotas que o front espera (Auth, Filmes, Avaliações, Salas, Sessões, Reservas, Admin), com arquivos a criar, bodies e respostas.
 - `AuthController` (`/api/auth/login` e `/api/auth/cadastro`) devolvendo `{ token, nome, cargo }`; substitui o `LoginController`.
