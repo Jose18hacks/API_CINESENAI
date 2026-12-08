@@ -1,5 +1,12 @@
 # Changelog
 
+## V1.01.000 — 08/12/2026 18:50
+- Models e `CineSenaiContext` gerados pelo scaffold do banco CineSenai (7 tabelas).
+- CRUD de Usuário adaptado à tabela `usuarios` (`Id`, `SenhaHash`, `Cargo`, `CriadoEm`).
+- Senha gravada como hash (`PasswordHasher`, nativo do ASP.NET) e conferida no login.
+- Exclusão restrita ao cargo `admin`; retorna 409 se o usuário tiver reservas/avaliações.
+- Removidos `Models/Usuario.cs` e `sql/usuario.sql` provisórios; README atualizado (inclui `dotnet restore`).
+
 ## V1.00.000 — 08/12/2026 13:10
 - Projeto base `API_CINESENAI` (.NET 10) criado a partir da API_ESCOLA_NOVO.
 - JWT (login com claims `id` e `tipo`) e Swagger com botão Authorize.

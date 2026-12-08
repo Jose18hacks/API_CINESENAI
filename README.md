@@ -18,7 +18,6 @@ API_CINESENAI/
 ├── Interfaces/      → os contratos (o QUE cada repositório faz)
 ├── Models/          → as classes que representam as tabelas
 ├── Repositories/    → as consultas no banco (o COMO)
-├── sql/             → script da tabela Usuario
 ├── Program.cs       → configuração: banco, JWT, Swagger, injeção de dependência
 └── appsettings.json → connection string e chave do JWT
 ```
@@ -61,17 +60,23 @@ Abra o `appsettings.json` e ajuste a connection string **CineSenai** para o seu 
 
 > ⚠️ A string do servidor da turma será enviada pelo professor. **Nunca faça commit dela no GitHub.**
 
-### 3. Criar a tabela de usuários
-Se o banco ainda não tiver a tabela `Usuario`, rode o script `sql/usuario.sql`.
-Ele já cria dois usuários de teste:
+### 3. Criar o primeiro usuário
+Com a API rodando (passo 4), no Swagger, use **POST /api/Usuario** (não precisa de token):
 
-| E-mail | Senha | Perfil |
-|---|---|---|
-| admin@cinesenai.com | 123456 | Admin |
-| aluno@cinesenai.com | 123456 | Comum |
+```json
+{
+  "nome": "Administrador",
+  "email": "admin@cinesenai.com",
+  "senha": "123456",
+  "cargo": "admin"
+}
+```
+
+> 🔒 A senha **nunca** é salva como texto: a API grava só o hash na coluna `senha_hash`.
 
 ### 4. Rodar a API
 ```bash
+dotnet restore
 dotnet run
 ```
 O Swagger abre em **http://localhost:5046/swagger**.
@@ -98,7 +103,7 @@ O Swagger abre em **http://localhost:5046/swagger**.
 | GET | `/api/Usuario` | ✅ | Lista todos |
 | GET | `/api/Usuario/{id}` | ✅ | Busca por Id |
 | PUT | `/api/Usuario/{id}` | ✅ | Atualiza |
-| DELETE | `/api/Usuario/{id}` | ✅ **só Admin** | Apaga |
+| DELETE | `/api/Usuario/{id}` | ✅ **só admin** | Apaga |
 
 ### Códigos de resposta
 | Código | Significado |
@@ -107,17 +112,21 @@ O Swagger abre em **http://localhost:5046/swagger**.
 | 201 | Criado |
 | 204 | Deu certo, sem conteúdo (PUT/DELETE) |
 | 401 | Sem token ou token inválido |
-| 403 | Tem token, mas não tem permissão (ex.: não é Admin) |
+| 403 | Tem token, mas não tem permissão (ex.: não é admin) |
 | 404 | Não encontrado |
-| 409 | Conflito (ex.: e-mail já cadastrado) |
+| 409 | Conflito (ex.: e-mail já cadastrado, ou usuário com reservas) |
 
 ---
 
 ## 🧩 Gerando as tabelas do banco (scaffold)
 
-O scaffold lê o banco e cria as classes em `Models/` e o `CineSenaiContext` automaticamente:
+O projeto já vem com as classes geradas a partir do banco CineSenai:
+`Filmes`, `Salas`, `Assentos`, `Sessoes`, `Reservas`, `Avaliacoes` e `Usuarios`.
+
+Se o banco mudar, gere de novo (lê o banco e recria `Models/` e o `CineSenaiContext`):
 
 ```bash
+dotnet restore
 dotnet ef dbcontext scaffold "Name=ConnectionStrings:CineSenai" Microsoft.EntityFrameworkCore.SqlServer -o Models --context-dir Contexts -c CineSenaiContext --no-onconfiguring --no-pluralize --force
 ```
 
@@ -128,12 +137,13 @@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:CineSenai" Microsoft.Entity
 Siga a mesma receita do Usuário:
 
 1. **Interface** → `Interfaces/IFilmeRepository.cs` (os métodos do CRUD)
-2. **Repository** → `Repositories/FilmeRepository.cs` (implementa usando o `_context.Filme`)
+2. **Repository** → `Repositories/FilmeRepository.cs` (implementa usando o `_context.Filmes`)
 3. **Registrar** no `Program.cs`:
    ```csharp
    builder.Services.AddScoped<IFilmeRepository, FilmeRepository>();
    ```
 4. **Controller** → `Controllers/FilmeController.cs` (as rotas)
+   > 💡 O `Id` das tabelas é `Guid` e o banco não gera sozinho: use `Guid.NewGuid()` no cadastro.
 5. Rodar e testar no Swagger ✅
 
 ---

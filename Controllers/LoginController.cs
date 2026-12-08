@@ -27,7 +27,7 @@ namespace API_CINESENAI.Controllers
         [HttpPost]
         public IActionResult Logar(LoginDTO login)
         {
-            Usuario? usuario = _usuarioRepository.BuscarPorEmailESenha(login.Email, login.Senha);
+            Usuarios? usuario = _usuarioRepository.Autenticar(login.Email, login.Senha);
 
             if (usuario == null)
                 return Unauthorized("E-mail ou senha inválidos.");
@@ -35,8 +35,8 @@ namespace API_CINESENAI.Controllers
             // Informações que vão dentro do token
             var claims = new List<Claim>
             {
-                new Claim("id", usuario.IdUsuario.ToString()),
-                new Claim("tipo", usuario.Perfil)
+                new Claim("id", usuario.Id.ToString()),
+                new Claim("tipo", usuario.Cargo.ToLower()) // usado no [Authorize(Roles = "admin")]
             };
 
             var chave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Chave"]!));
