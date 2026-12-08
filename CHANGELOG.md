@@ -1,5 +1,8 @@
 # Changelog
 
+## V1.02.000 — 08/12/2026 18:52
+- Pasta `postman/` com a coleção `CineSenai.postman_collection.json`: cadastro, login (salva o token) e CRUD de Usuário com testes.
+
 ## V1.01.000 — 08/12/2026 18:50
 - Models e `CineSenaiContext` gerados pelo scaffold do banco CineSenai (7 tabelas).
 - CRUD de Usuário adaptado à tabela `usuarios` (`Id`, `SenhaHash`, `Cargo`, `CriadoEm`).
