@@ -413,6 +413,45 @@ namespace API_CINESENAI.DTO
 }
 ```
 
+**Buscando e convertendo a reserva** (exemplo de `GET /api/reservas/minhas`):
+
+```csharp
+// Busca as reservas do usuário com tudo que o DTO precisa
+var reservas = _context.Reservas
+    .Include(r => r.Usuario)                          // para o usuarioNome
+    .Include(r => r.Assento)                          // assentos (tabela reserva_assentos)
+    .Include(r => r.Sessao).ThenInclude(s => s.Filme) // filme dentro da sessão
+    .Include(r => r.Sessao).ThenInclude(s => s.Sala)  // sala dentro da sessão
+    .Where(r => r.UsuarioId == usuarioId)
+    .ToList();
+
+return reservas.Select(ParaResposta).ToList();
+```
+
+```csharp
+// Converte a reserva do banco para o JSON que o front espera
+public static ReservaCompletaDTO ParaResposta(Reservas r) => new()
+{
+    Id = r.Id,
+    Status = r.Status,
+    CriadoEm = DateTime.SpecifyKind(r.CriadoEm, DateTimeKind.Utc), // sai com Z no JSON
+    UsuarioNome = r.Usuario.Nome,
+    Sessao = ParaResposta(r.Sessao), // reaproveita a conversão da sessão (bloco Sessões)
+    Assentos = r.Assento
+        .OrderBy(a => a.Fileira).ThenBy(a => a.Numero)
+        .Select(a => new ReservaAssentoDTO
+        {
+            Id = a.Id,
+            Fileira = a.Fileira,
+            Numero = a.Numero
+        })
+        .ToList()
+};
+```
+
+> 💡 Copie também o `ParaResposta(Sessoes s)` do bloco Sessões para a mesma classe: os dois têm o mesmo nome, e o C# escolhe pelo tipo do parâmetro (sobrecarga).
+> 💡 `ThenInclude` = "inclua dentro do que acabei de incluir": da reserva vai para a sessão, e da sessão para o filme e a sala.
+
 > ⚠️ **Cancelar não apaga!** O DELETE só muda o `status` para `"CANCELADA"`.
 > 💡 Os assentos da reserva ficam na tabela `reserva_assentos` (no C#: `reserva.Assento`).
 

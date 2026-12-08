@@ -1,5 +1,8 @@
 # Changelog
 
+## V1.03.003 — 08/12/2026 19:30
+- `ROTAS.md`: exemplo de busca (`Include`/`ThenInclude`) e conversão da reserva para `ReservaCompletaDTO`, validado contra os Models.
+
 ## V1.03.002 — 08/12/2026 19:30
 - `ROTAS.md`: seção "DTO ou Model?" explicando quando o DTO é obrigatório, e em cada bloco o motivo e o código de referência dos DTOs (validado contra os Models do scaffold), mais o exemplo de conversão da sessão.
 
