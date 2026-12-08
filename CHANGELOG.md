@@ -1,5 +1,12 @@
 # Changelog
 
+## V1.03.000 — 08/12/2026 19:05
+- `ROTAS.md`: mapa das 26 rotas que o front espera (Auth, Filmes, Avaliações, Salas, Sessões, Reservas, Admin), com arquivos a criar, bodies e respostas.
+- `AuthController` (`/api/auth/login` e `/api/auth/cadastro`) devolvendo `{ token, nome, cargo }`; substitui o `LoginController`.
+- Cargos padronizados em `ADMIN` / `USUARIO`; cadastro público sempre `USUARIO`; `POST /api/Usuario` agora só ADMIN.
+- Erros no formato `{ mensagem }` que o front exibe.
+- README e coleção do Postman atualizados.
+
 ## V1.02.000 — 08/12/2026 18:52
 - Pasta `postman/` com a coleção `CineSenai.postman_collection.json`: cadastro, login (salva o token) e CRUD de Usuário com testes.
 

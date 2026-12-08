@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "CineSenai API",
-    "description": "Testes da API base CineSenai. Rode a API (dotnet run) e execute as requisições na ordem.",
+    "description": "Testes da API base CineSenai. Pré-requisito: um usuário ADMIN (admin@cinesenai.com / 123456) — veja o README. Rode a API (dotnet run) e execute na ordem.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -30,10 +30,10 @@
   ],
   "item": [
     {
-      "name": "1 - Cadastro (sem token)",
+      "name": "1 - Auth (sem token)",
       "item": [
         {
-          "name": "Cadastrar admin",
+          "name": "Cadastro público",
           "request": {
             "method": "POST",
             "header": [
@@ -43,18 +43,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/Usuario",
+              "raw": "{{baseUrl}}/api/auth/cadastro",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "Usuario"
+                "auth",
+                "cadastro"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Administrador\",\n  \"email\": \"admin@cinesenai.com\",\n  \"senha\": \"123456\",\n  \"cargo\": \"admin\"\n}",
+              "raw": "{\n  \"nome\": \"Aluno Teste\",\n  \"email\": \"aluno.teste@cinesenai.com\",\n  \"senha\": \"123456\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -71,14 +72,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('201 criado ou 409 já existe', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                  "pm.test('201 criado ou 409 já existe', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+                  "if (pm.response.code === 201) pm.test('cargo USUARIO', () => pm.expect(pm.response.json().cargo).to.eql('USUARIO'));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "Cadastrar aluno de teste",
+          "name": "Cadastro com campo vazio (espera 400)",
           "request": {
             "method": "POST",
             "header": [
@@ -88,18 +90,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/Usuario",
+              "raw": "{{baseUrl}}/api/auth/cadastro",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "Usuario"
+                "auth",
+                "cadastro"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Aluno Teste\",\n  \"email\": \"aluno.teste@cinesenai.com\",\n  \"senha\": \"123456\",\n  \"cargo\": \"cliente\"\n}",
+              "raw": "{\n  \"nome\": \"\",\n  \"email\": \"x@x.com\",\n  \"senha\": \"123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -116,17 +119,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('201 criado ou 409 já existe', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                  "pm.test('400 com mensagem', () => pm.response.to.have.status(400));",
+                  "pm.test('tem mensagem', () => pm.expect(pm.response.json().mensagem).to.be.a('string'));"
                 ]
               }
             }
           ]
-        }
-      ]
-    },
-    {
-      "name": "2 - Login",
-      "item": [
+        },
         {
           "name": "Login admin",
           "request": {
@@ -138,13 +137,14 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/Login",
+              "raw": "{{baseUrl}}/api/auth/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "Login"
+                "auth",
+                "login"
               ]
             },
             "body": {
@@ -167,8 +167,56 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test('devolve token, nome e cargo', () => pm.expect(r).to.have.keys('token','nome','cargo'));",
                   "// guarda o token para as próximas requisições",
-                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                  "pm.collectionVariables.set('token', r.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login com senha errada (espera 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@cinesenai.com\",\n  \"senha\": \"errada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 com mensagem', () => pm.response.to.have.status(401));"
                 ]
               }
             }
@@ -177,7 +225,7 @@
       ]
     },
     {
-      "name": "3 - Usuário (com token)",
+      "name": "2 - Usuário (com token)",
       "item": [
         {
           "name": "Listar todos",
@@ -202,7 +250,6 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "// guarda o id do aluno de teste",
                   "const aluno = pm.response.json().find(u => u.email === 'aluno.teste@cinesenai.com');",
                   "if (aluno) pm.collectionVariables.set('idUsuario', aluno.id);"
                 ]
@@ -262,7 +309,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nome\": \"Aluno Teste Atualizado\",\n  \"email\": \"aluno.teste@cinesenai.com\",\n  \"senha\": \"654321\",\n  \"cargo\": \"cliente\"\n}",
+              "raw": "{\n  \"nome\": \"Aluno Teste Atualizado\",\n  \"email\": \"aluno.teste@cinesenai.com\",\n  \"senha\": \"654321\",\n  \"cargo\": \"USUARIO\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -283,7 +330,7 @@
           ]
         },
         {
-          "name": "Deletar (só admin)",
+          "name": "Deletar (só ADMIN)",
           "request": {
             "method": "DELETE",
             "header": [],

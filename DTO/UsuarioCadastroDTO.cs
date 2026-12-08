@@ -6,6 +6,6 @@ namespace API_CINESENAI.DTO
         public string Nome { get; set; } = null!;
         public string Email { get; set; } = null!;
         public string Senha { get; set; } = null!; // vai para o banco como hash
-        public string Cargo { get; set; } = null!;
+        public string Cargo { get; set; } = null!; // "ADMIN" ou "USUARIO"
     }
 }

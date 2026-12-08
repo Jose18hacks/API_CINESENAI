@@ -35,18 +35,18 @@ namespace API_CINESENAI.Controllers
             Usuarios? usuario = _usuarioRepository.BuscarPorId(id);
 
             if (usuario == null)
-                return NotFound(); // 404
+                return NotFound(new { mensagem = "Usuário não encontrado." }); // 404
 
             return Ok(ParaResposta(usuario));
         }
 
-        // POST api/usuario
+        // POST api/usuario  (o cadastro público fica no AuthController)
         [HttpPost]
-        [AllowAnonymous] // cadastro liberado sem token
+        [Authorize(Roles = "ADMIN")] // admin cadastra usuário escolhendo o cargo
         public IActionResult Cadastrar(UsuarioCadastroDTO dto)
         {
             if (_usuarioRepository.BuscarPorEmail(dto.Email) != null)
-                return Conflict("E-mail já cadastrado."); // 409
+                return Conflict(new { mensagem = "E-mail já cadastrado." }); // 409
 
             var usuario = new Usuarios
             {
@@ -64,7 +64,7 @@ namespace API_CINESENAI.Controllers
         public IActionResult Atualizar(Guid id, UsuarioCadastroDTO dto)
         {
             if (_usuarioRepository.BuscarPorId(id) == null)
-                return NotFound();
+                return NotFound(new { mensagem = "Usuário não encontrado." });
 
             var usuario = new Usuarios
             {
@@ -79,11 +79,11 @@ namespace API_CINESENAI.Controllers
 
         // DELETE api/usuario/{id}
         [HttpDelete("{id}")]
-        [Authorize(Roles = "admin")] // só admin pode apagar
+        [Authorize(Roles = "ADMIN")] // só ADMIN pode apagar
         public IActionResult Deletar(Guid id)
         {
             if (_usuarioRepository.BuscarPorId(id) == null)
-                return NotFound();
+                return NotFound(new { mensagem = "Usuário não encontrado." });
 
             try
             {
@@ -91,7 +91,7 @@ namespace API_CINESENAI.Controllers
             }
             catch (DbUpdateException)
             {
-                return Conflict("Usuário possui reservas ou avaliações."); // 409
+                return Conflict(new { mensagem = "Usuário possui reservas ou avaliações." }); // 409
             }
 
             return NoContent();
