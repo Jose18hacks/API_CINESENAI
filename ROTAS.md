@@ -511,6 +511,22 @@ namespace API_CINESENAI.DTO
 }
 ```
 
+**Todas as reservas (`GET /api/admin/reservas`):** é a mesma busca de `GET /api/reservas/minhas` (bloco Reservas), só **sem o `Where`**, e usa o mesmo `ParaResposta(Reservas r)`:
+
+```csharp
+// Mesma busca das "minhas reservas", mas de TODOS os usuários (sem o Where)
+var reservas = _context.Reservas
+    .Include(r => r.Usuario)
+    .Include(r => r.Assento)
+    .Include(r => r.Sessao).ThenInclude(s => s.Filme)
+    .Include(r => r.Sessao).ThenInclude(s => s.Sala)
+    .ToList();
+
+return reservas.Select(ParaResposta).ToList();
+```
+
+> 💡 Em vez de repetir esse código, crie no `IReservaRepository` um `ListarTodas()` ao lado do `ListarPorUsuario(Guid usuarioId)` e use os dois: o `ReservaController` chama um e o `AdminController` chama o outro.
+
 > 💡 `totalReceita` = soma de `preco da sessão × quantidade de assentos` de cada reserva ativa.
 
 ---

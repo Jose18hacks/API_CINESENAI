@@ -1,5 +1,8 @@
 # Changelog
 
+## V1.03.004 — 08/12/2026 19:30
+- `ROTAS.md`: dica no bloco Admin reaproveitando a busca e a conversão da reserva em `GET /api/admin/reservas`.
+
 ## V1.03.003 — 08/12/2026 19:30
 - `ROTAS.md`: exemplo de busca (`Include`/`ThenInclude`) e conversão da reserva para `ReservaCompletaDTO`, validado contra os Models.
 
